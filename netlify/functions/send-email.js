@@ -1,6 +1,7 @@
 import nodemailer from "nodemailer";
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const RECIPIENT = "sandro.ramos@prof.unipar.br";
 
 const buildResponse = (statusCode, message) => ({
   statusCode,
@@ -29,8 +30,7 @@ export async function handler(event) {
     return buildResponse(400, "E-mail inválido.");
   }
 
-  // Host e porta não são segredo, então ficam no código.
-  // SMTP_USER e SMTP_PASS (senha de app do Google) vêm das variáveis do Netlify.
+  
   const transporter = nodemailer.createTransport({
     host: "smtp.gmail.com",
     port: 587,
@@ -42,19 +42,17 @@ export async function handler(event) {
   });
 
   try {
-    // O destinatário é o e-mail digitado no formulário
     await transporter.sendMail({
       from: `"ForgeRaven 3D" <${process.env.SMTP_USER}>`,
-      to: email,
-      subject: "ForgeRaven 3D - recebemos sua mensagem",
+      to: RECIPIENT,
+      replyTo: email,
+      subject: "Novo contato pelo site ForgeRaven 3D",
       text: [
-        "Olá!",
+        "Você recebeu uma nova mensagem pelo formulário do site.",
         "",
-        "Recebemos a sua mensagem e responderemos em breve.",
+        `E-mail de quem escreveu: ${email}`,
         "",
-        `Sua mensagem: ${message}`,
-        "",
-        "Equipe ForgeRaven 3D",
+        `Mensagem: ${message}`,
       ].join("\n"),
     });
 
