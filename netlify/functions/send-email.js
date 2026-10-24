@@ -29,12 +29,12 @@ export async function handler(event) {
     return buildResponse(400, "E-mail inválido.");
   }
 
-  // Ethereal (testes) e Brevo (envio real) usam o mesmo código; só mudam as variáveis
-  const port = Number(process.env.SMTP_PORT);
+  // Host e porta não são segredo, então ficam no código.
+  // SMTP_USER e SMTP_PASS (senha de app do Google) vêm das variáveis do Netlify.
   const transporter = nodemailer.createTransport({
-    host: process.env.SMTP_HOST,
-    port,
-    secure: port === 465,
+    host: "smtp.gmail.com",
+    port: 587,
+    secure: false,
     auth: {
       user: process.env.SMTP_USER,
       pass: process.env.SMTP_PASS,
@@ -43,8 +43,8 @@ export async function handler(event) {
 
   try {
     // O destinatário é o e-mail digitado no formulário
-    const info = await transporter.sendMail({
-      from: `"ForgeRaven 3D" <${process.env.EMAIL_FROM}>`,
+    await transporter.sendMail({
+      from: `"ForgeRaven 3D" <${process.env.SMTP_USER}>`,
       to: email,
       subject: "ForgeRaven 3D - recebemos sua mensagem",
       text: [
@@ -57,9 +57,6 @@ export async function handler(event) {
         "Equipe ForgeRaven 3D",
       ].join("\n"),
     });
-
-    // No Ethereal imprime o link para ver o e-mail; no Brevo retorna false
-    console.log("Prévia:", nodemailer.getTestMessageUrl(info));
 
     return buildResponse(200, "E-mail enviado com sucesso.");
   } catch (error) {
